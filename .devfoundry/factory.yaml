@@ -1,8 +1,8 @@
 # DevFoundry factory definition (devfoundry.factory.v1), synced by project Settings > Definition.
 schema: devfoundry.factory.v1
 agents:
-  - id: sync-probe
-    name: Sync probe
+  - id: sync-probe-2
+    name: Sync probe 2
     description: An agent kept in this repository's factory definition, to check the sync.
     instructions: Keep every change as small as the request allows.
     model_profiles: [df.patch-worker]
