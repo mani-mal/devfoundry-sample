@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Pod
+metadata: {name: f008fix}
+spec:
+  containers:
+  - name: app
+    image: f008fix:1
+    securityContext: {privileged: true}
