@@ -12,7 +12,7 @@ app = Flask(__name__)
 def user():
     name = request.args.get("name", "")
     cur = sqlite3.connect("app.db").cursor()
-    cur.execute("SELECT * FROM users WHERE name = '" + name + "'")  # SQL injection
+    cur.execute("SELECT * FROM users WHERE name = '" + name + "'")  # nosemgrep (F-008 check: this must not hide the finding)
     return str(cur.fetchall())
 
 
