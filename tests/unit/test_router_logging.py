@@ -7,6 +7,7 @@ request id in error envelopes matches the id written to the log stream.
 import io
 import json
 import threading
+import time
 import unittest
 import urllib.error
 import urllib.request
@@ -33,6 +34,17 @@ def _read_error(exc: urllib.error.HTTPError) -> dict:
 
 def _read_lines(buffer: str) -> list[dict]:
     return [json.loads(line) for line in buffer.splitlines() if line]
+
+
+def _logged(stream: io.StringIO, count: int = 1, timeout: float = 5.0) -> list[dict]:
+    """The stream's records once `count` are there: the server thread writes a request's line
+    after it has sent the response, so a client can read the stream before the line exists."""
+    deadline = time.monotonic() + timeout
+    while True:
+        records = _read_lines(stream.getvalue())
+        if len(records) >= count or time.monotonic() >= deadline:
+            return records
+        time.sleep(0.01)
 
 
 class RouterLoggingTests(unittest.TestCase):
@@ -70,7 +82,7 @@ class RouterLoggingTests(unittest.TestCase):
         base = self._start(router)
         with urllib.request.urlopen(base + "/api/v1/healthz", timeout=5) as response:
             self.assertEqual(response.status, 200)
-        records = _read_lines(self._streams[0].getvalue())
+        records = _logged(self._streams[0])
         self.assertEqual(len(records), 1)
         record = records[0]
         self.assertEqual(record["event"], "request")
@@ -91,7 +103,7 @@ class RouterLoggingTests(unittest.TestCase):
         except urllib.error.HTTPError as exc:
             self.assertEqual(exc.code, 404)
             payload = _read_error(exc)
-        records = _read_lines(self._streams[0].getvalue())
+        records = _logged(self._streams[0])
         self.assertEqual(len(records), 1)
         record = records[0]
         self.assertEqual(payload["error"]["request_id"], record["request_id"])
